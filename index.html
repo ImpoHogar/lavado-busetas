@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lavado de Busetas — Control de Pagos</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#eef2f6;--card:#ffffff;--ink:#101828;--mut:#667085;--line:#e4e9f0;--acc:#155e75;--acc2:#0e7490;--azul:#1d4ed8;--azulbg:#eff6ff;--ok:#027a48;--okbg:#ecfdf3;--warn:#b54708;--warnbg:#fffaeb;--dan:#b42318;--danbg:#fef3f2;--chip:#e7f5f8;--som:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1)}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#161d27;--ink:#eaf0f6;--mut:#8d9bab;--line:#263241;--acc:#38bdd8;--acc2:#0e7490;--azul:#7ca6ff;--azulbg:#15223a;--ok:#5bd598;--okbg:#0f2a1d;--warn:#f5b64c;--warnbg:#332508;--dan:#f08c84;--danbg:#331512;--chip:#11303c;--som:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15.5px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--som)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px}
+button:disabled{opacity:.6;cursor:default}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+h1{font-size:1.2rem;margin:0;font-weight:800}h2{font-size:1rem;margin:0 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.mut{color:var(--mut);font-size:.86rem}
+.hero{background:linear-gradient(135deg,#0b3a4a,#155e75 55%,#0e7490);color:#fff;padding:18px 0 46px;margin-bottom:-34px}
+.hero .wrap{padding-bottom:0}
+.hero .fila{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.hero h1{color:#fff}
+.hero .sub{color:#bfe3ee;font-size:.84rem}
+.quien{margin-left:auto;display:flex;align-items:center;gap:8px}
+.quien .yo{background:#fff;color:#0b3a4a;font-weight:700;border-radius:999px;padding:6px 14px;font-size:.86rem}
+.quien button{padding:6px 12px;border-radius:999px;font-size:.82rem;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#dff3f8}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat .n{font-size:1.3rem;font-weight:800}
+.stat.listo{grid-column:1/-1;background:var(--chip);border-color:transparent}
+.stat.listo .n{font-size:2.1rem;color:var(--acc)}
+.stat .wa{color:var(--warn)}
+#btnPagar{display:none;width:100%;margin-top:12px;background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700;font-size:1.02rem;padding:14px;border-radius:12px}
+body[data-role="mariela"] #btnPagar.hay{display:block}
+#notaMariela{display:none;margin-top:10px;font-size:.88rem;color:var(--mut)}
+body[data-role="mariela"] #notaMariela{display:block}
+#confirmPago{display:none;margin-top:12px;border:1px solid var(--ok);border-radius:12px;padding:14px;background:var(--okbg)}
+#confirmPago .fila{display:flex;gap:10px;margin-top:12px}
+#confirmPago .fila button{flex:1}
+#confirmPago .si{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.alDia{text-align:center;padding:10px;color:var(--ok);font-weight:700}
+#cardDavid{display:none}
+body[data-role="david"] #cardDavid{display:block}
+.rev{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.rev video,.lav video{width:100%;max-height:320px;border-radius:10px;background:#000;margin-top:8px}
+.btnPase{width:100%;margin-top:10px;background:var(--azul);border-color:var(--azul);color:#fff;font-weight:700;padding:12px;border-radius:10px}
+.btnVer{margin-top:8px;font-size:.88rem;color:var(--acc);border-color:var(--acc)}
+#vacioRev,#vacioPend,#vacioHist{text-align:center;padding:12px;color:var(--mut)}
+.lav{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.top2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nom{font-weight:700}
+.placa{font-family:ui-monospace,monospace;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:.8rem}
+.precio{margin-left:auto;font-weight:800;color:var(--acc)}
+.sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:7px}
+.badge{font-size:.76rem;font-weight:700;border-radius:999px;padding:3px 10px}
+.b-sinvideo{background:var(--warnbg);color:var(--warn)}
+.b-revision{background:var(--azulbg);color:var(--azul)}
+.b-aprobada{background:var(--okbg);color:var(--ok)}
+.btnmini{padding:5px 10px;font-size:.8rem;border-radius:8px}
+.btnmini.rojo{color:var(--dan);border-color:var(--dan)}
+#cardReg{display:none}
+body[data-role="milo"] #cardReg,body[data-role="jorge"] #cardReg{display:block}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.vbtn{text-align:left;padding:10px;border-radius:12px}
+.vbtn.sel{border-color:var(--acc);background:var(--chip);box-shadow:0 0 0 1px var(--acc)}
+.vbtn .vn{font-weight:600;font-size:.9rem}
+.vbtn .vp{font-size:.76rem;color:var(--mut);font-family:ui-monospace,monospace}
+.vbtn .vc{font-size:.8rem;color:var(--acc);font-weight:700}
+.frow{margin-bottom:10px}
+.frow label{display:block;font-size:.84rem;color:var(--mut);margin-bottom:4px}
+#btnGuardar{width:100%;background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700;padding:13px;font-size:1rem;border-radius:12px}
+#estadoReg{margin-top:8px;font-size:.9rem}
+#estadoReg.err{color:var(--dan)}#estadoReg.ok{color:var(--ok)}
+#masVeh{margin-top:12px}
+#masVeh summary{cursor:pointer;color:var(--acc);font-size:.88rem}
+.vform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vform .full{grid-column:1/-1}
+.pago{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.pago .cab{display:flex;gap:8px;align-items:baseline}
+.pago .cab .m{margin-left:auto;font-weight:800;color:var(--ok)}
+.pago ul{margin:6px 0 0;padding-left:18px;font-size:.86rem;color:var(--mut)}
+#velo{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:9;text-align:center;padding:20px}
+#velo.oculto{display:none}
+#loginBox{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px}
+#pinInput{text-align:center;font-size:1.4rem;letter-spacing:.4em;font-weight:700}
+#btnEntrar{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700;padding:13px;border-radius:12px}
+#loginErr{color:var(--dan);font-size:.9rem;min-height:1.2em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="fila">
+    <div class="logo">🚐</div>
+    <div><h1>Lavado de Busetas</h1><div class="sub">Registro de lavadas · evidencia en video · control de pagos</div></div>
+    <div class="quien" id="quien" style="display:none"><span class="yo" id="quienNom"></span><button id="btnSalir">Salir</button></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section class="card">
+  <h2>💰 Cuenta</h2>
+  <div class="stats">
+    <div class="stat listo"><div class="mut">Aprobado y listo para pagar</div><div class="n" id="totAprob">—</div>
+      <div class="mut" style="margin-top:4px">Jorge: <strong id="parteJorge">—</strong> · Milo: <strong id="parteMilo">—</strong></div></div>
+    <div class="stat"><div class="mut">En revisión de David</div><div class="n wa" id="totRev">—</div></div>
+    <div class="stat"><div class="mut">Lavadas sin pagar</div><div class="n" id="nSinPagar">—</div></div>
+  </div>
+  <div class="alDia" id="alDia" style="display:none">✅ Todo pagado. La deuda está en ₡0.</div>
+  <div id="notaMariela"></div>
+  <button id="btnPagar">✅ Ya pagué el monto aprobado</button>
+  <div id="confirmPago">
+    <strong>¿Confirmás el pago?</strong>
+    <div id="confirmTxt" class="mut" style="margin-top:4px"></div>
+    <div class="fila"><button id="pagoNo">Cancelar</button><button class="si" id="pagoSi">Sí, ya pagué</button></div>
+  </div>
+</section>
+
+<section class="card" id="cardDavid">
+  <h2>🔍 Revisión de David <span class="mut" id="nRev"></span></h2>
+  <div class="mut" style="margin-bottom:10px">Revisá el video de cada lavada y dale el pase. Al dar el pase, el video se borra automáticamente y la lavada le aparece a Mariela para pagar.</div>
+  <div id="listaRevision"></div>
+  <div id="vacioRev" style="display:none">No hay lavadas esperando revisión. 👌</div>
+</section>
+
+<section class="card">
+  <h2>🧽 Lavadas sin pagar <span class="mut" id="nPend"></span></h2>
+  <div id="listaPendientes"></div>
+  <div id="vacioPend" style="display:none">No hay lavadas pendientes de pago.</div>
+</section>
+
+<section class="card" id="cardReg">
+  <h2>➕ Anotar una lavada</h2>
+  <div class="frow"><label>¿Cuál se lavó?</label><div class="vgrid" id="vgrid"></div></div>
+  <div class="frow"><label for="fechaLav">Fecha del lavado</label><input type="date" id="fechaLav"></div>
+  <div class="frow"><label for="videoLav">Video de evidencia (máx. 24 MB — grabá un video corto)</label><input type="file" id="videoLav" accept="video/*" capture="environment"></div>
+  <button id="btnGuardar">Guardar lavada</button>
+  <div id="estadoReg"></div>
+  <details id="masVeh">
+    <summary>Agregar un vehículo nuevo a la lista</summary>
+    <div class="vform">
+      <input id="nvNombre" class="full" placeholder="Nombre (ej. Toyota Hiace gris)">
+      <input id="nvPlaca" placeholder="Placa">
+      <select id="nvTipo"><option value="buseta">Buseta — ₡8 000</option><option value="carro">Carro — ₡6 000</option></select>
+      <button id="btnNv" class="full">Agregar vehículo</button>
+    </div>
+    <div id="estadoNv" class="mut" style="margin-top:6px"></div>
+  </details>
+</section>
+
+<section class="card">
+  <h2>📒 Historial de pagos</h2>
+  <div id="listaPagos"></div>
+  <div id="vacioHist" style="display:none">Todavía no hay pagos registrados.</div>
+</section>
+
+</div>
+
+<div id="velo">
+  <div style="font-size:2.4rem">🚐🫧</div>
+  <h2 id="veloTit">Lavado de Busetas</h2>
+  <div class="mut" id="veloMsg">Poné tu PIN para entrar.</div>
+  <div id="loginBox">
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="····" maxlength="8">
+    <button id="btnEntrar">Entrar</button>
+    <div id="loginErr"></div>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIGURACIÓN ============ */
+const API = 'https://lavado-busetas.comercialimpohogar02.workers.dev';
+/* ======================================= */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'₡'+Number(n||0).toLocaleString('es-CR');
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+const fFecha=f=>{if(!f)return'';const p=String(f).split('-');return p.length===3?`${+p[2]} ${MESES[+p[1]-1]} ${p[0]}`:esc(f)};
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+let pin=null,rol=null,vehiculos=[],lavados=[],pagos=[];
+try{pin=localStorage.getItem('pinLavadas')||null;rol=localStorage.getItem('rolLavadas')||null}catch(e){}
+
+async function api(ruta,opciones){
+  const o=opciones||{};
+  o.headers=Object.assign({'X-Pin':pin||''},o.headers||{});
+  const r=await fetch(API+ruta,o);
+  let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((data&&data.error)||('Error '+r.status));
+  return data;
+}
+
+/* ---------- sesión ---------- */
+const NOM={milo:'Milo',jorge:'Jorge',david:'David',mariela:'Mariela'};
+function entrar(r){
+  rol=r;document.body.dataset.role=r;
+  $('quien').style.display='flex';$('quienNom').textContent=NOM[r]||r;
+  $('velo').classList.add('oculto');
+  cargar();
+}
+$('btnEntrar').addEventListener('click',async()=>{
+  const p=$('pinInput').value.trim();
+  if(!p){$('loginErr').textContent='Poné tu PIN.';return}
+  $('btnEntrar').disabled=true;$('loginErr').textContent='';
+  try{
+    const r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||'PIN incorrecto');
+    pin=p;try{localStorage.setItem('pinLavadas',p);localStorage.setItem('rolLavadas',data.rol)}catch(e){}
+    entrar(data.rol);
+  }catch(err){$('loginErr').textContent=err.message||'No se pudo entrar. Revisá tu conexión.'}
+  $('btnEntrar').disabled=false;
+});
+$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnEntrar').click()});
+$('btnSalir').addEventListener('click',()=>{
+  pin=null;rol=null;try{localStorage.removeItem('pinLavadas');localStorage.removeItem('rolLavadas')}catch(e){}
+  location.reload();
+});
+
+/* ---------- datos ---------- */
+let cargando=false;
+async function cargar(){
+  if(cargando||!pin)return;cargando=true;
+  try{
+    const d=await api('/api/datos');
+    vehiculos=d.vehiculos||[];lavados=d.lavados||[];pagos=d.pagos||[];
+    if(d.rol&&d.rol!==rol){rol=d.rol;document.body.dataset.role=rol;$('quienNom').textContent=NOM[rol]||rol}
+    renderAll();
+  }catch(err){
+    if(/autorizado|PIN/i.test(err.message||'')){$('btnSalir').click();return}
+  }
+  cargando=false;
+}
+setInterval(cargar,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
+
+/* ---------- render ---------- */
+const estadoDe=l=>l.pagado?'pagada':(l.aprobado?'aprobada':(l.video?'revision':'sinvideo'));
+const BADGE={sinvideo:['b-sinvideo','⚠️ Sin video'],revision:['b-revision','🔍 En revisión de David'],aprobada:['b-aprobada','✅ Pase dado — lista para pagar']};
+function pendientes(){return lavados.filter(l=>!l.pagado).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||((a.creado||0)-(b.creado||0)))}
+const sum=a=>a.reduce((s,l)=>s+(+l.precio||0),0);
+let selVeh=null,delArmado=null,delTimer=null,paseArmado=null;
+
+function renderResumen(){
+  const p=pendientes();
+  const aprob=p.filter(l=>l.aprobado),rev=p.filter(l=>!l.aprobado);
+  const tA=sum(aprob),tR=sum(rev);
+  $('totAprob').textContent=fmt(tA);
+  $('parteJorge').textContent=fmt(tA/2);$('parteMilo').textContent=fmt(tA/2);
+  $('totRev').textContent=fmt(tR);
+  $('nSinPagar').textContent=p.length;
+  $('nPend').textContent=p.length?`(${p.length})`:'';
+  $('alDia').style.display=p.length===0?'block':'none';
+  $('btnPagar').classList.toggle('hay',tA>0);
+  $('notaMariela').textContent=tA>0?'Este es el monto que David ya revisó y aprobó.':(tR>0?'Hay '+rev.length+' lavada(s) por '+fmt(tR)+' esperando el pase de David. Cuando él las apruebe te aparecen aquí para pagar.':'');
+  if(tA===0)$('confirmPago').style.display='none';
+}
+
+function renderRevision(){
+  const porRevisar=pendientes().filter(l=>!l.aprobado);
+  $('nRev').textContent=porRevisar.length?`(${porRevisar.length})`:'';
+  $('vacioRev').style.display=porRevisar.length?'none':'block';
+  $('listaRevision').innerHTML=porRevisar.map(l=>{
+    const vid=l.video?`<button class="btnVer" data-ver="${esc(l.id)}">🎥 Ver video</button><div data-cajavid="${esc(l.id)}"></div>`
+      :'<div class="badge b-sinvideo" style="margin-top:8px;display:inline-block">⚠️ Todavía no han subido el video de esta lavada</div>';
+    return `<div class="rev"><div class="top2"><span class="nom">${esc(l.nombre)}</span><span class="placa">${esc(l.placa)}</span><span class="precio">${fmt(l.precio)}</span></div>
+      <div class="mut">Lavada el ${fFecha(l.fecha)}</div>${vid}
+      <button class="btnPase" data-pase="${esc(l.id)}">${l.video?'✅ Dar el pase (el video se borra)':'✅ Dar el pase igual (sin video)'}</button></div>`;
+  }).join('');
+}
+
+function renderPend(){
+  const p=pendientes();
+  $('vacioPend').style.display=p.length?'none':'block';
+  const puedeEditar=(rol==='milo'||rol==='jorge');
+  $('listaPendientes').innerHTML=p.map(l=>{
+    const st=estadoDe(l),[cls,txt]=BADGE[st];
+    const vid=(l.video&&rol!=='mariela')?`<button class="btnVer" data-ver="${esc(l.id)}">🎥 Ver video</button><div data-cajavid="${esc(l.id)}"></div>`
+      :(!l.video&&puedeEditar&&!l.aprobado?`<button class="btnmini" data-vid="${esc(l.id)}">📹 Subir video</button>`:'');
+    const notaVid=(st==='aprobada'&&l.video_revisado)?'<span class="mut" style="font-size:.8rem">🎥 Video revisado por David y borrado</span>':'';
+    const quitar=(rol==='david'&&l.aprobado)?`<button class="btnmini" data-quitarpase="${esc(l.id)}">Quitar pase</button>`:'';
+    const del=puedeEditar?`<button class="btnmini rojo" data-del="${esc(l.id)}">${delArmado===l.id?'¿Seguro? Tocá de nuevo':'Borrar'}</button>`:'';
+    return `<div class="lav"><div class="top2"><span class="nom">${esc(l.nombre)}</span><span class="placa">${esc(l.placa)}</span><span class="precio">${fmt(l.precio)}</span></div>
+      <div class="sub"><span class="mut">Lavada el ${fFecha(l.fecha)}</span><span class="badge ${cls}">${txt}</span>${notaVid}${quitar}${del}</div>
+      <div class="sub" data-zonavid="${esc(l.id)}">${vid}</div></div>`;
+  }).join('');
+}
+
+function renderPagos(){
+  const ps=[...pagos].sort((a,b)=>(b.creado||0)-(a.creado||0));
+  $('vacioHist').style.display=ps.length?'none':'block';
+  $('listaPagos').innerHTML=ps.map(p=>{
+    let det=[];try{det=JSON.parse(p.detalle||'[]')}catch(e){}
+    const lis=det.map(d=>`<li>${esc(d.nombre)} (${esc(d.placa)}) — ${fFecha(d.fecha)} — ${fmt(d.precio)}</li>`).join('');
+    return `<div class="pago"><div class="cab"><strong>Pago del ${fFecha(p.fecha)}</strong><span class="m">${fmt(p.total)}</span></div>
+      <div class="mut" style="font-size:.85rem">Jorge: ${fmt((p.total||0)/2)} · Milo: ${fmt((p.total||0)/2)}</div>
+      <details><summary class="mut" style="cursor:pointer">Ver detalle (${det.length})</summary><ul>${lis}</ul></details></div>`;
+  }).join('');
+}
+
+function renderVgrid(){
+  const vs=[...vehiculos].sort((a,b)=>a.tipo===b.tipo?String(a.nombre).localeCompare(String(b.nombre)):(a.tipo==='buseta'?-1:1));
+  if(selVeh&&!vs.some(v=>v.id===selVeh))selVeh=null;
+  $('vgrid').innerHTML=vs.map(v=>`<button type="button" class="vbtn ${v.id===selVeh?'sel':''}" data-veh="${esc(v.id)}">
+    <div class="vn">${v.tipo==='carro'?'🚗':'🚐'} ${esc(v.nombre)}</div><div class="vp">${esc(v.placa)}</div><div class="vc">${fmt(v.precio)}</div></button>`).join('');
+}
+$('vgrid').addEventListener('click',e=>{const b=e.target.closest('[data-veh]');if(!b)return;selVeh=b.dataset.veh;renderVgrid()});
+
+function renderAll(){renderResumen();renderRevision();renderPend();renderPagos();renderVgrid()}
+
+/* ---------- ver video (lo baja con el PIN) ---------- */
+async function verVideo(id,boton){
+  const caja=document.querySelector('[data-cajavid="'+CSS.escape(id)+'"]');
+  if(!caja)return;
+  boton.disabled=true;boton.textContent='Cargando video…';
+  try{
+    const r=await fetch(API+'/api/lavadas/'+id+'/video',{headers:{'X-Pin':pin||''}});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'No se pudo cargar el video')}
+    const blob=await r.blob();
+    const v=document.createElement('video');
+    v.controls=true;v.playsInline=true;v.src=URL.createObjectURL(blob);
+    caja.replaceChildren(v);boton.remove();
+  }catch(err){boton.disabled=false;boton.textContent='🎥 Ver video';
+    const e2=document.createElement('div');e2.className='mut';e2.textContent='⚠️ '+err.message;caja.replaceChildren(e2)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(b)verVideo(b.dataset.ver,b)});
+
+/* ---------- Milo/Jorge: anotar lavada ---------- */
+function estado(msg,cls){const e=$('estadoReg');e.textContent=msg;e.className=cls||''}
+const MAXV=24*1024*1024;
+async function subirVideo(id,file){
+  if(file.size>MAXV)throw new Error('El video pesa '+(file.size/1048576).toFixed(0)+' MB y el máximo es 24 MB. Grabá uno más corto o bajale la calidad.');
+  await api('/api/lavadas/'+id+'/video',{method:'PUT',headers:{'Content-Type':file.type||'video/mp4'},body:file});
+}
+$('btnGuardar').addEventListener('click',async()=>{
+  const v=vehiculos.find(x=>x.id===selVeh);
+  if(!v){estado('Elegí cuál vehículo se lavó.','err');return}
+  const btn=$('btnGuardar');btn.disabled=true;
+  try{
+    const r=await api('/api/lavadas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vehiculoId:v.id,fecha:$('fechaLav').value||hoyISO()})});
+    const f=$('videoLav').files[0];
+    if(f){estado('Subiendo video…','');await subirVideo(r.id,f)}
+    estado('✅ Lavada guardada'+(f?' con video. Ahora le toca a David revisarla.':'. Subí el video después desde la lista para que David la revise.'),'ok');
+    selVeh=null;$('videoLav').value='';
+    await cargar();
+  }catch(err){estado('No se pudo guardar: '+err.message,'err');cargar()}
+  btn.disabled=false;
+});
+
+/* ---------- lista: subir video / quitar pase / borrar ---------- */
+$('listaPendientes').addEventListener('click',async e=>{
+  const bv=e.target.closest('[data-vid]');
+  if(bv){
+    const id=bv.dataset.vid;
+    const inp=document.createElement('input');inp.type='file';inp.accept='video/*';
+    inp.onchange=async()=>{
+      const f=inp.files[0];if(!f)return;
+      const zona=document.querySelector('[data-zonavid="'+CSS.escape(id)+'"]');
+      if(zona)zona.textContent='Subiendo video…';
+      try{await subirVideo(id,f);await cargar()}
+      catch(err){if(zona)zona.textContent='⚠️ '+err.message;setTimeout(cargar,4500)}
+    };
+    inp.click();return;
+  }
+  const bq=e.target.closest('[data-quitarpase]');
+  if(bq){try{await api('/api/lavadas/'+bq.dataset.quitarpase+'/quitar-pase',{method:'POST'})}catch(err){}await cargar();return}
+  const bd=e.target.closest('[data-del]');
+  if(bd){
+    const id=bd.dataset.del;
+    if(delArmado!==id){delArmado=id;renderPend();clearTimeout(delTimer);delTimer=setTimeout(()=>{delArmado=null;renderPend()},4000);return}
+    delArmado=null;
+    try{await api('/api/lavadas/'+id,{method:'DELETE'})}catch(err){estado('No se pudo borrar: '+err.message,'err')}
+    await cargar();
+  }
+});
+
+/* ---------- David: dar el pase ---------- */
+$('listaRevision').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pase]');if(!b)return;
+  const id=b.dataset.pase;const l=lavados.find(x=>x.id===id);
+  if(l&&l.video&&paseArmado!==id){
+    paseArmado=id;b.textContent='¿Ya revisaste el video? Se borra al dar el pase. Tocá de nuevo para confirmar';
+    setTimeout(()=>{if(paseArmado===id){paseArmado=null;renderRevision()}},6000);return;
+  }
+  paseArmado=null;
+  b.disabled=true;b.textContent='Guardando…';
+  try{await api('/api/lavadas/'+id+'/pase',{method:'POST'});await cargar()}
+  catch(err){b.disabled=false;b.textContent='⚠️ '+err.message;setTimeout(cargar,4000)}
+});
+
+/* ---------- agregar vehículo ---------- */
+$('btnNv').addEventListener('click',async()=>{
+  const nombre=$('nvNombre').value.trim(),placa=$('nvPlaca').value.trim(),tipo=$('nvTipo').value;
+  if(!nombre||!placa){$('estadoNv').textContent='Poné el nombre y la placa.';return}
+  $('estadoNv').textContent='Guardando…';
+  try{
+    await api('/api/vehiculos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,placa,tipo})});
+    $('nvNombre').value='';$('nvPlaca').value='';$('estadoNv').textContent='✅ Vehículo agregado.';
+    await cargar();
+  }catch(err){$('estadoNv').textContent='Error: '+err.message}
+});
+
+/* ---------- Mariela: pagar ---------- */
+$('btnPagar').addEventListener('click',()=>{
+  const aprob=pendientes().filter(l=>l.aprobado);if(!aprob.length)return;
+  const tot=sum(aprob);
+  $('confirmTxt').textContent='Se marcan como pagadas '+aprob.length+' lavadas aprobadas por '+fmt(tot)+' ('+fmt(tot/2)+' para Jorge y '+fmt(tot/2)+' para Milo). Las que siguen en revisión no se tocan.';
+  $('confirmPago').style.display='block';
+});
+$('pagoNo').addEventListener('click',()=>{$('confirmPago').style.display='none'});
+$('pagoSi').addEventListener('click',async()=>{
+  const btn=$('pagoSi');btn.disabled=true;btn.textContent='Guardando…';
+  try{await api('/api/pago',{method:'POST'});$('confirmPago').style.display='none';await cargar()}
+  catch(err){$('confirmTxt').textContent='No se pudo registrar el pago: '+err.message;cargar()}
+  btn.disabled=false;btn.textContent='Sí, ya pagué';
+});
+
+/* ---------- arranque ---------- */
+$('fechaLav').value=hoyISO();
+if(API.indexOf('PEGAR_AQUI')!==-1){
+  $('veloMsg').textContent='Falta configurar la dirección del servidor en index.html.';
+  $('loginBox').style.display='none';
+}else if(pin&&rol){entrar(rol)}
+</script>
+</body>
+</html>
